@@ -63,3 +63,7 @@ Reviewed historical, future, and portfolio modes in the live site. Built an inte
 - Added Yahoo S&P 500 (`^GSPC`) history for the actual historical-replay comparison and a separately labeled modeled S&P 500 median for the portfolio forecast.
 - Increased long-horizon slider sensitivity to annual drift with a bounded rule using the chosen horizon, pre-origin volatility, and fixed stock profile. The math documentation and Python reference now show the rule; it remains an illustrative scenario assumption.
 
+## November 29, 2026 — Logo cleanup
+
+- Replaced the sidebar’s combined “ql” badge with a single “q” mark and matched the browser icon to it. Exported a high-resolution PNG outside the repository for presentation slides.
+
