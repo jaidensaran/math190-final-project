@@ -66,4 +66,5 @@ Reviewed historical, future, and portfolio modes in the live site. Built an inte
 ## November 29, 2026 — Logo cleanup
 
 - Replaced the sidebar’s combined “ql” badge with a single “q” mark and matched the browser icon to it. Exported a high-resolution PNG outside the repository for presentation slides.
+- Corrected the mark to a normal Arial lowercase q and fixed the Worker’s SVG content type after the first logo asset failed to display.
 
