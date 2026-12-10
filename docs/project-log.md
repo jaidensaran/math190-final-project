@@ -68,3 +68,82 @@ Reviewed historical, future, and portfolio modes in the live site. Built an inte
 - Replaced the sidebar’s combined “ql” badge with a single “q” mark and matched the browser icon to it. Exported a high-resolution PNG outside the repository for presentation slides.
 - Corrected the mark to a normal Arial lowercase q and fixed the Worker’s SVG content type after the first logo asset failed to display.
 
+
+## December 3, 2026 — Navigation and research orientation
+
+- Reordered the main navigation to Start, Research, Portfolio game, Simulation game, Stock calculator, and More.
+- Added a Math learning button at the top of Research. More groups the Math, Algorithm, and Source Code destinations while retaining their direct URLs.
+- Preserved the V3 snapshot for backtracking.
+
+## December 3, 2026 — Start page portfolio shortcut
+
+- Added a Build a portfolio button before Start a historical round on the Start page. It opens portfolio mode.
+
+## December 3, 2026 — Game screen copy cleanup
+
+- Removed repeated replay and data-load explanations, redundant chart footer text, and duplicate source metadata from the simulation screen. Kept the slider baseline guidance, price/date, warnings, labels, and detailed price source behind its disclosure.
+- Removed repeated Yahoo dates and model caveats from portfolio results. Kept key assumptions in collapsible sections and preserved visible warnings for stale data and long horizons.
+
+## December 9, 2026 — Start page annotations
+
+- Rebuilt the Start hero with the requested Quant Lab introduction and removed its three launch buttons.
+- Shortened the walkthrough, removed the two marked explanatory notes, labeled the interactive equation “The Math,” and moved the math overview ahead of mode selection.
+- Renamed the walkthrough and mode heading, replaced the footer’s right-side copy with jsaran@stanford.edu, and refreshed the palette to navy and light blue.
+
+## December 9, 2026 — Portfolio instructions and navigation
+
+- Increased portfolio mode from five to ten distinct stocks, with the matching limit in saved settings and model validation.
+- Replaced the portfolio subtitle with an Instructions popup explaining weights, cash, horizons, sliders, and results. Removed marked explanatory copy from Research and the sidebar and retitled the More page.
+- Placed Simulation game above Portfolio game in the main navigation.
+
+## December 10, 2026 — Simulation page copy
+
+- Replaced the simulation introduction with a walkthrough of replay, metrics, and later modes.
+- Moved slider baseline guidance into the Shape your assumptions tooltip and removed the separate instruction box.
+- Removed the collapsed price-source row from the simulation page. Data settings and data-load warnings remain available.
+
+## December 10, 2026 — Research search
+
+- Added a compact search control beside the selected company and a source-linked result panel that appears only after a query. New queries and company changes clear the previous result.
+- Connected SEC company facts, GDELT article search, a larger query-filtered Yahoo headline feed, and optional Alpha Vantage news. Sources report their own availability; current news is excluded from historical replay and SEC facts are limited by filing date.
+- Replaced the decorative Curiosity Compounds sidebar note with a simpler layout.
+
+## December 10, 2026 — Sourced research answers
+
+- Added direct, source-linked answers for daily stock-price moves and approximate company market capitalization using completed Yahoo Finance closes and SEC-reported shares outstanding. Existing SEC company facts answer supported filing questions.
+- Added Google News RSS publisher links alongside GDELT, Yahoo Finance, and optional Alpha Vantage results. Unsupported questions return source links rather than a guessed answer, with direct Google News, Reuters, and Wall Street Journal coverage searches if feeds are unavailable. Results cap each provider's coverage and retain three additional Yahoo Finance headlines, or a direct Yahoo news link when headlines cannot load.
+- Historical replay answers use only prices and SEC facts available by the replay origin; current news remains hidden.
+
+## December 10, 2026 — Navigation, help, and stock choices
+
+- Expanded the stock picker from 42 to 100 distinct companies across 11 sectors. Portfolio rounds continue to accept 2–10 holdings selected from that catalog.
+- Renamed the three main navigation items, updated Start page copy, and made the mode buttons fill their control.
+- Positioned help popups within the visible browser window and removed the extra portfolio S&P 500 explanation.
+- Added a compact interactive invitation and a short slider highlight to the Start page demo.
+
+## December 10, 2026 — Research flow and Start demo
+
+- Amplified only the Start-page slider demonstration so the default factor moves its modeled ending median from roughly 102 to 108 across the slider. Labeled the demonstration as amplified; the game model is unchanged.
+- Moved the always-visible Research search below the company actions. The corner search icon jumps to the field, and completed results scroll into view.
+- Added a Research-only Historical/Forward switch beside Yahoo headlines. Historical search uses a dated origin and withholds current headlines without changing a game round.
+- Placed a regular Google search immediately below every answer, followed by source links. Historical Google queries include a before-date filter and a warning about possible later updates.
+
+## December 10, 2026 — Portfolio replay and interface cleanup
+
+- Added Historical replay and Forward lab to Portfolio Mode. Replay uses shared dates across the selected holdings, fits the model only through the chosen origin, and reveals the actual weighted buy-and-hold value and S&P 500 after the forecast is locked. Forecast and unchanged-baseline median errors are shown. Two- and five-year replay needs sufficient shared history; the forward simulation remains available.
+- Added a direct link from the portfolio slider setting to Stock Simulator. Moved Stock Calculator into More, removed two long calculator notes, and placed slider help in a click-to-open overlay above the surrounding panels.
+
+## December 10, 2026 — Replay assumption breakdown
+
+- The Stock Simulator result dialog now summarizes the overall shift in annual drift, annual volatility, and predicted median from the unchanged baseline.
+- It highlights the three changed sliders with the largest modeled parameter effects. For each, a same-seed simulation with only that slider reset to 50% shows its effect on the forecast median, median error, and full-distribution CRPS for the revealed outcome. Additional changed sliders have a compact parameter breakdown. The comparison describes sensitivity within this model, not causal evidence about market events.
+
+## December 10, 2026 — Five-percent replay win rule
+
+- Historical Stock Simulator rounds now win when the predicted ending median differs from the actual ending value by at most 5% of that actual value. The scorecard shows the percentage error and target. Interval coverage, CRPS, and the unchanged baseline remain diagnostics, rather than win requirements.
+
+## December 10, 2026 — Editable follow-up rounds
+
+- Closing a historical Stock Simulator scorecard now releases the view lock, keeps the chosen stock, date, horizon, sliders, and event shock, and hides the actual path so a revised forecast can be locked. The previously scored run stays in the journal.
+- Historical Portfolio Mode now has a scorecard with the 5% median accuracy rule, baseline and interval checks, matched S&P 500 return, and dollar contributions by holding. Stock and portfolio result dialogs also show dated company, sector, and market headlines when retrieved, plus source and date-filtered search links. The interface distinguishes reported events from proven causes.
+- Returning to Stock Simulator from Portfolio Mode or another page also opens the sliders for editing, including after a locked forward forecast.

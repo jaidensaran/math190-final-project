@@ -3,11 +3,33 @@ import {parameters} from './model.js';
 
 // Align returns by session date before estimating cross-stock dependence.
 export function alignedReturns(holdings,limit=252){
-  if(holdings.length<2||holdings.length>5)throw new Error('Choose two to five stocks.');
+  if(holdings.length<2||holdings.length>10)throw new Error('Choose 2–10 stocks.');
   const maps=holdings.map(({rows})=>new Map(rows.slice(1).map((row,i)=>[row.date,Math.log(row.close/rows[i].close)])));
   const dates=[...maps[0].keys()].filter(date=>maps.every(map=>map.has(date))).sort().slice(-limit);
   if(dates.length<40)throw new Error('These stocks need at least 40 shared daily returns. Load matching histories or choose other stocks.');
   return {dates,returns:dates.map(date=>maps.map(map=>map.get(date)))};
+}
+
+export function portfolioReplayDates(holdings,days){
+  if(holdings.length<2||!Number.isInteger(days)||days<1)return [];
+  const dates=holdings.map(h=>new Set(h.rows.map(row=>row.date)));
+  const common=[...dates[0]].filter(date=>dates.every(set=>set.has(date))).sort();
+  // Forty shared returns are required before an origin; later prices stay hidden.
+  return common.slice(40,Math.max(40,common.length-days));
+}
+
+export function actualPortfolioPath(holdings,weights,budget,days,origin){
+  const all=holdings.map(h=>new Map(h.rows.map(row=>[row.date,row])));
+  const common=[...all[0].keys()].filter(date=>all.every(map=>map.has(date))).sort();
+  const start=common.indexOf(origin);
+  if(start<40||start+days>=common.length)throw new Error('Not enough shared history after this replay date.');
+  const dates=common.slice(start,start+days+1);
+  const price=row=>row.rawClose??row.close;
+  const first=all.map(map=>price(map.get(origin)));
+  const cashWeight=Math.max(0,1-weights.reduce((a,b)=>a+b,0));
+  const values=dates.map(date=>budget*(cashWeight+weights.reduce((sum,w,i)=>sum+w*price(all[i].get(date))/first[i],0)));
+  const contributions=holdings.map((holding,i)=>{const stockReturn=price(all[i].get(dates.at(-1)))/first[i]-1;return{symbol:holding.symbol,weight:weights[i],stockReturn,dollarChange:budget*weights[i]*stockReturn,portfolioPoints:weights[i]*stockReturn}});
+  return {dates,values,from:dates[0],to:dates.at(-1),ending:values.at(-1),return:values.at(-1)/budget-1,contributions};
 }
 
 export function correlationMatrix(returns,shrink=.2){

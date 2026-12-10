@@ -62,9 +62,9 @@ export async function fetchYahoo(symbol,origin=null,fetcher=fetch,now=Date.now()
 
 // This is an undocumented public Yahoo endpoint, so failures must remain visible.
 // Its response contains recent headlines only; it is not a point-in-time archive.
-export async function fetchYahooNews(symbol,fetcher=fetch,now=Date.now()){
+export async function fetchYahooNews(symbol,fetcher=fetch,now=Date.now(),count=10){
   const url=new URL('https://query1.finance.yahoo.com/v1/finance/search');
-  url.searchParams.set('q',symbol);url.searchParams.set('quotesCount','0');url.searchParams.set('newsCount','10');
+  url.searchParams.set('q',symbol);url.searchParams.set('quotesCount','0');url.searchParams.set('newsCount',String(Math.min(50,Math.max(1,count))));
   let response;
   try{response=await fetcher(url,{headers:{Accept:'application/json','User-Agent':'QuantLab/0.4 (personal research)'},signal:AbortSignal.timeout(12000),redirect:'manual'});}
   catch{throw new DataError('Yahoo news could not be reached. Open the linked Yahoo news page instead.',502,'yahoo_news_unreachable')}
@@ -72,6 +72,6 @@ export async function fetchYahooNews(symbol,fetcher=fetch,now=Date.now()){
   if([401,403].includes(response.status)||response.status>=300&&response.status<400)throw new DataError('Yahoo is not allowing this server to retrieve headlines. Open the Yahoo news page instead.',503,'yahoo_news_denied',900);
   if(!response.ok)throw new DataError('Yahoo news is temporarily unavailable.',502,'yahoo_news_unavailable');
   let payload;try{payload=await response.json()}catch{throw new DataError('Yahoo news returned an unexpected response.',502,'invalid_yahoo_news')}
-  const articles=(Array.isArray(payload.news)?payload.news:[]).filter(a=>/^https:\/\//.test(a.link||'')&&typeof a.title==='string').slice(0,10).map(a=>({title:a.title.slice(0,300),url:a.link,source:String(a.publisher||'Yahoo Finance').slice(0,100),time:Number.isFinite(a.providerPublishTime)?new Date(a.providerPublishTime*1000).toISOString():null}));
+  const articles=(Array.isArray(payload.news)?payload.news:[]).filter(a=>/^https:\/\//.test(a.link||'')&&typeof a.title==='string').slice(0,count).map(a=>({title:a.title.slice(0,300),url:a.link,source:String(a.publisher||'Yahoo Finance').slice(0,100),time:Number.isFinite(a.providerPublishTime)?new Date(a.providerPublishTime*1000).toISOString():null}));
   return{provider:'Yahoo Finance',symbol,fetchedAt:new Date(now).toISOString(),historical:false,articles,source:`https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}/news/`};
 }

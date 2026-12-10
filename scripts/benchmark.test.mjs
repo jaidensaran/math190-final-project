@@ -21,9 +21,11 @@ test('portfolio comparison draws a dated GBM median from index history',()=>{
  assert.equal(result.asOf,rows.at(-1).date);
 });
 
-test('replay win requires a closer median and interval coverage',()=>{
+test('replay win means median error is at most five percent of the actual ending value',()=>{
  const forecast={baselineTerminal:[80,100,120]};
- assert.equal(judgeReplay(forecast,{actualIndex:110,medianError:5,covered:true}).won,true);
- assert.equal(judgeReplay(forecast,{actualIndex:110,medianError:5,covered:false}).won,false);
- assert.equal(judgeReplay(forecast,{actualIndex:110,medianError:10,covered:true}).won,false);
+ assert.equal(judgeReplay(forecast,{actualIndex:100,medianError:4.99,covered:false}).won,true);
+ assert.equal(judgeReplay(forecast,{actualIndex:100,medianError:5,covered:false}).won,true);
+ assert.equal(judgeReplay(forecast,{actualIndex:100,medianError:5.01,covered:true}).won,false);
+ assert.equal(judgeReplay(forecast,{actualIndex:200,medianError:10}).errorRate,.05);
+ assert.equal(judgeReplay(forecast,{actualIndex:0,medianError:0}).won,false);
 });

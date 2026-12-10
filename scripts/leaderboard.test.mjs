@@ -20,4 +20,8 @@ test('factor check holds the outcome fixed and measures one-slider score sensiti
   assert.equal(checks.length,1);assert.equal(checks[0].id,'rates');
   const neutral=simulate({mu:baseline.mu,sigma:baseline.sigma,days:21}).terminal;
   assert.ok(Math.abs(checks[0].scoreChange-(crps(neutral,105)-crps(terminal,105)))<1e-9);
+  assert.ok(Math.abs(checks[0].driftChange-(p.mu-baseline.mu))<1e-9);
+  assert.ok(Math.abs(checks[0].volChange-(p.sigma-baseline.sigma))<1e-9);
+  assert.ok(Math.abs(checks[0].medianChange-(simulate({mu:p.mu,sigma:p.sigma,days:21}).median-simulate({mu:baseline.mu,sigma:baseline.sigma,days:21}).median))<1e-9);
+  assert.ok(Number.isFinite(checks[0].medianErrorGain));
 });

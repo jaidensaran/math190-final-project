@@ -1,7 +1,10 @@
 // __ASSETS__ and __YAHOO_ADAPTER__ are replaced by the deterministic build.
 const assets = __ASSETS__;
 const supported = new Set(__SYMBOLS__);
+const companyNames = __COMPANY_NAMES__;
+const companySectors = __COMPANY_SECTORS__;
 // __YAHOO_ADAPTER__
+// __RESEARCH_ADAPTER__
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
 const memory=new Map();let yahooCooldown=null;
 function errorResponse(error){const status=error.status||502;return json({error:error.message||'The data request failed. Existing data is unchanged.',code:error.code||'upstream_error',retryAfter:error.retryAfter||undefined},status,error.retryAfter?{'Retry-After':String(error.retryAfter)}:{});}
@@ -23,6 +26,19 @@ export default {async fetch(request,env={},ctx={waitUntil:()=>{}}){try{
   const url=new URL(request.url);
   if(!['GET','HEAD'].includes(request.method))return json({error:'Method not allowed.'},405,{Allow:'GET, HEAD'});
   if(url.pathname==='/api/config')return json({configured:true,provider:'Yahoo Finance',defaultProvider:'yahoo',frequency:'daily',cacheHours:.25,newsConfigured:true,newsHistorical:false,providers:{yahoo:{available:true,requiresKey:false,unofficial:true},alpha:{available:Boolean(env.ALPHA_VANTAGE_API_KEY),requiresKey:true}}});
+  if(url.pathname==='/api/research/search'){
+    const symbol=url.searchParams.get('symbol'),query=(url.searchParams.get('q')||'').trim();
+    if(!supported.has(symbol))return json({error:'Choose a company from the supported universe.'},400);
+    if(query.length<3||query.length>160)return json({error:'Enter a question between 3 and 160 characters.'},400);
+    const origin=validOrigin(url.searchParams.get('origin'));
+    return await cached(request,ctx,['research',symbol,query.toLowerCase(),origin||'current'].join(':'),()=>searchResearch({symbol,name:companyNames[symbol],query,origin,alphaKey:env.ALPHA_VANTAGE_API_KEY||''}));
+  }
+  if(url.pathname==='/api/replay-context'){
+    const symbols=(url.searchParams.get('symbols')||'').split(',').filter(Boolean),from=validOrigin(url.searchParams.get('from')),to=validOrigin(url.searchParams.get('to'));
+    if(!symbols.length||symbols.length>2||symbols.some(symbol=>!supported.has(symbol))||new Set(symbols).size!==symbols.length)return json({error:'Choose one or two supported companies.'},400);
+    if(!from||!to||from>=to)return json({error:'Choose a valid completed replay window.'},400);
+    return await cached(request,ctx,['replay-context',...symbols,from,to].join(':'),()=>replayContext({symbols,names:companyNames,sectors:companySectors,from,to}));
+  }
   if(url.pathname==='/api/benchmark'){
     const origin=validOrigin(url.searchParams.get('origin')),horizon=validHorizon(url.searchParams.get('days'));
     return await cached(request,ctx,['benchmark','^GSPC',origin||'recent',horizon].join(':'),()=>fetchYahoo('^GSPC',origin,fetch,Date.now(),horizon));
