@@ -2,7 +2,7 @@
 
 Educational stock-return simulation and historical replay. No brokerage or trade execution.
 
-**Live site:** https://quant-lab-jaiden-731.korporatemonkee3.chatgpt.site/  
+**Live site:** https://quant-lab.korporatemonkee3.chatgpt.site/  
 **Project log:** [docs/project-log.md](docs/project-log.md)
 **Version checkpoints:** [docs/versions.md](docs/versions.md)
 
