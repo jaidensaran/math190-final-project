@@ -67,3 +67,5 @@ After closing a historical scorecard, the simulator returns to an editable draft
 Historical portfolio replay now opens a scorecard with the same 5% median accuracy target. It compares the portfolio outcome with the unchanged model and matched S&P 500 history, lists each holding's weighted contribution, and shows how sliders and the shared-event scenario changed the modeled median. Both stock and portfolio scorecards offer dated company, sector, and market coverage when available, with source links and date-filtered search fallbacks. Headlines are research leads, not proven causes of a price move.
 
 Both historical replay modes accept a typed start date in `YYYY-MM-DD` format. Invalid or future dates are rejected. Portfolio Mode uses the most recent eligible shared trading close on or before the typed date; Stock Simulator uses the most recent available close on or before that date.
+
+Both historical scorecards show the revealed price graph directly below the win/loss explanation, including the actual path and matched S&P 500 line when available. The Stock Simulator's date field applies when Enter is pressed or the field loses focus.
