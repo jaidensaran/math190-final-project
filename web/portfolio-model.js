@@ -1,5 +1,6 @@
 import {calibrate,gaussian,quantile,rng} from './model.js';
 import {parameters} from './model.js';
+import {events} from './catalog.js';
 
 // Align returns by session date before estimating cross-stock dependence.
 export function alignedReturns(holdings,limit=252){
@@ -40,6 +41,35 @@ export function correlationMatrix(returns,shrink=.2){
   return covariance.map((row,i)=>row.map((value,j)=>i===j?1:(1-shrink)*value/Math.sqrt(covariance[i][i]*covariance[j][j])));
 }
 
+// A company-specific story should have less portfolio-wide force as holdings diversify.
+// The Herfindahl weight concentration is 1 for a single position and 1/N for N equal positions.
+export function portfolioEventWeights(eventWeights={},weights=[]){
+  const invested=weights.reduce((sum,w)=>sum+w,0);
+  const concentration=invested>0?weights.reduce((sum,w)=>sum+(w/invested)**2,0):0;
+  const scaled={...eventWeights};
+  for(const event of events)if(event.group==='Company & execution'){
+    const raw=eventWeights[event.id]??50;
+    scaled[event.id]=50+(raw-50)*concentration;
+  }
+  return {weights:scaled,concentration};
+}
+
+// A scenario common shock increases comovement without violating positive definiteness:
+// C_scenario = (1-lambda) C_historical + lambda 11'. Beta/CAPM is not assumed.
+export function scenarioCorrelation(historical,eventWeights={}){
+  const adverse=['rates','inflation','credit','war','trade','election','liquidity','crowding','uncertainty'];
+  const protective=['growth','risk'];
+  const excess=id=>((eventWeights[id]??50)-50)/50;
+  const pressure=adverse.reduce((sum,id)=>sum+Math.max(0,excess(id)),0)
+    +protective.reduce((sum,id)=>sum+Math.max(0,-excess(id)),0);
+  const commonShare=.45*(1-Math.exp(-pressure/1.5));
+  return {correlation:historical.map((row,i)=>row.map((value,j)=>i===j?1:(1-commonShare)*value+commonShare)),commonShare};
+}
+
+export function annualCovariance(model,correlation){
+  return model.map((stock,i)=>model.map((other,j)=>stock.sigma*other.sigma*correlation[i][j]));
+}
+
 function cholesky(matrix){
   const k=matrix.length,L=Array.from({length:k},()=>Array(k).fill(0));
   for(let i=0;i<k;i++)for(let j=0;j<=i;j++){
@@ -52,13 +82,16 @@ function cholesky(matrix){
 export function portfolioInputs(holdings,weights,days=21){
   if(holdings.length!==weights.length||new Set(holdings.map(h=>h.symbol)).size!==holdings.length)throw new Error('Portfolio stocks must be distinct.');
   if(weights.some(w=>!Number.isFinite(w)||w<0||w>1)||weights.reduce((a,b)=>a+b,0)>1+1e-9)throw new Error('Stock weights must total 100% or less; the rest stays in cash.');
-  const {dates,returns}=alignedReturns(holdings),correlation=correlationMatrix(returns);
+  const {dates,returns}=alignedReturns(holdings),historicalCorrelation=correlationMatrix(returns);
+  const sharedWeights=holdings[0].eventWeights||{};
+  const {weights:effectiveWeights,concentration}=portfolioEventWeights(sharedWeights,weights);
+  const {correlation,commonShare}=scenarioCorrelation(historicalCorrelation,sharedWeights);
   const model=holdings.map(({company,rows},i)=>{
     const baseline=calibrate(rows.filter(row=>row.date<=dates.at(-1)).slice(-253));
-    const current=parameters(company,holdings[i].eventWeights||{},baseline,days);
+    const current=parameters(company,holdings[i].eventWeights?effectiveWeights:{},baseline,days);
     return {symbol:company.symbol,mu:current.mu,sigma:current.sigma,startPrice:rows.at(-1).rawClose??rows.at(-1).close};
   });
-  return {model,correlation,dates,weights,cashWeight:Math.max(0,1-weights.reduce((a,b)=>a+b,0))};
+  return {model,correlation,covariance:annualCovariance(model,correlation),historicalCorrelation,commonShare,concentration,dates,weights,cashWeight:Math.max(0,1-weights.reduce((a,b)=>a+b,0))};
 }
 
 export function simulatePortfolio({model,correlation,weights,cashWeight,days,budget=10000,n=600,seed=731,shock=null}){
@@ -82,6 +115,7 @@ export function simulatePortfolio({model,correlation,weights,cashWeight,days,bud
   }
   const bands=columns.map(values=>{values.sort((a,b)=>a-b);return {lo:quantile(values,.1),mid:quantile(values,.5),hi:quantile(values,.9)}});
   terminal.sort((a,b)=>a-b);
-  const annualVariance=weights.reduce((sum,wi,i)=>sum+weights.reduce((part,wj,j)=>part+wi*wj*model[i].sigma*model[j].sigma*correlation[i][j],0),0);
-  return {bands,paths,terminal,median:quantile(terminal,.5),mean:terminal.reduce((a,b)=>a+b,0)/n,lo:quantile(terminal,.1),hi:quantile(terminal,.9),p05:quantile(terminal,.05),loss:terminal.filter(x=>x<budget).length/n,annualVol:Math.sqrt(Math.max(0,annualVariance)),budget,days};
+  const covariance=annualCovariance(model,correlation);
+  const annualVariance=weights.reduce((sum,wi,i)=>sum+weights.reduce((part,wj,j)=>part+wi*wj*covariance[i][j],0),0);
+  return {bands,paths,terminal,median:quantile(terminal,.5),mean:terminal.reduce((a,b)=>a+b,0)/n,lo:quantile(terminal,.1),hi:quantile(terminal,.9),p05:quantile(terminal,.05),loss:terminal.filter(x=>x<budget).length/n,annualVol:Math.sqrt(Math.max(0,annualVariance)),covariance,budget,days};
 }
